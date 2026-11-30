@@ -226,34 +226,36 @@ async def health_check():
         "version": "2.0.0"
     }
 
+
 @app.get("/api/dashboard-summary")
 async def get_dashboard_summary():
     profile = store.get_profile()
     weather = weather_service.get_weather_advisory(profile["location"])
     advisories = store.get_advisory()
     mandi = mandi_service.get_prices(profile.get("primary_crop", "Wheat"))
+
     crop_mapping = {
-    "गेहूं": "Wheat",
-    "धान": "Rice",
-    "चावल": "Rice",
-    "धान / चावल": "Rice",
-    "सोयाबीन": "Soybean",
-    "कपास": "Cotton",
-    "मक्का": "Maize",
-    "सरसों": "Mustard",
-    "गन्ना": "Sugarcane"
-}
+        "गेहूं": "Wheat",
+        "धान": "Rice",
+        "चावल": "Rice",
+        "धान / चावल": "Rice",
+        "सोयाबीन": "Soybean",
+        "कपास": "Cotton",
+        "मक्का": "Maize",
+        "सरसों": "Mustard",
+        "गन्ना": "Sugarcane"
+    }
 
-selected_crop = profile.get("primary_crop", "गेहूं")
-english_crop = crop_mapping.get(selected_crop, selected_crop)
+    selected_crop = profile.get("primary_crop", "गेहूं")
+    english_crop = crop_mapping.get(selected_crop, selected_crop)
 
-yield_data = yield_engine.estimate_yield(
-    crop=english_crop,
-    soil_score=profile.get("soil_health_score", 78),
-    farm_size_acres=profile.get("farm_size_acres", 2.5)
-)
+    yield_data = yield_engine.estimate_yield(
+        crop=english_crop,
+        soil_score=profile.get("soil_health_score", 78),
+        farm_size_acres=profile.get("farm_size_acres", 2.5)
+    )
 
-mini_cards = [
+    mini_cards = [
         {
             "id": 1,
             "icon": "cannabis",
@@ -296,14 +298,14 @@ mini_cards = [
         }
     ]
 
-return {
+    return {
         "profile": profile,
         "mini_cards": mini_cards,
         "advisories": advisories,
         "weather": weather,
         "mandi": mandi,
         "yield_data": yield_data
-}
+    }
 
 @app.post("/api/recommend-crop")
 async def recommend_crop(req: CropRecommendationRequest):
